@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>TradePilot AI</title>
+<meta name="description" content="TradePilot AI — a simulated Indian stock market trading co-pilot with live mock prices, an AI chat assistant (Jarvis), trade monitoring, portfolio history and market news.">
+<meta name="theme-color" content="#05060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mobile-lock.css">
+</head>
+<body data-theme="dark">
+
+  <!-- ============================================================
+       BOOT LOADER
+       ============================================================ -->
+  <div class="boot-loader" id="bootLoader">
+    <div class="boot-loader__inner">
+      <div class="boot-orb">
+        <div class="boot-orb__core"></div>
+        <div class="boot-orb__ring"></div>
+      </div>
+      <div class="boot-brand">TradePilot <span>AI</span></div>
+      <div class="boot-sub" id="bootSubText">Connecting to markets…</div>
+      <div class="boot-bar"><div class="boot-bar__fill" id="bootBarFill"></div></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOASTS
+       ============================================================ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="app">
+
+    <!-- ============================================================
+         SIDEBAR (off-canvas drawer on mobile)
+         ============================================================ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="brand-mark">
+          <div class="brand-mark__glow"></div>
+          <div class="brand-mark__letter">T</div>
+        </div>
+        <div class="brand-text">
+          <strong>TradePilot</strong>
+          <em>AI</em>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav" id="sidebarNav"><!-- injected by script.js --></nav>
+
+      <div class="sidebar__status">
+        <div class="mini-orb mini-orb--anim"></div>
+        <div class="sidebar__status-text">
+          <strong>Jarvis is online</strong>
+          <small>Simulated market · practice mode</small>
+        </div>
+      </div>
+
+      <button class="sidebar__ai-btn" id="sidebarAiBtn">
+        <svg viewBox="0 0 24 24"><path d="M12 2v3M9 22h6M8 8h8a2 2 0 0 1 2 2v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-4a2 2 0 0 1 2-2Z"/><circle cx="9.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+        Ask Jarvis
+      </button>
+    </aside>
+
+    <div class="main-col">
+
+      <!-- ============================================================
+           TOPBAR
+           ============================================================ -->
+      <header class="topbar">
+        <button class="icon-btn topbar__menu" id="mobileMenuBtn" aria-label="Open menu">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+
+        <div class="ticker">
+          <div class="ticker__track" id="tickerTrack"></div>
+        </div>
+
+        <div class="topbar__actions">
+          <button class="icon-btn" id="themeQuickToggle" aria-label="Toggle theme">
+            <svg viewBox="0 0 24 24"><path d="M12 3v1M12 20v1M4.2 4.2l.7.7M19.1 19.1l.7.7M3 12h1M20 12h1M4.2 19.8l.7-.7M19.1 4.9l.7-.7"/><circle cx="12" cy="12" r="4.5"/></svg>
+          </button>
+          <button class="icon-btn" id="notifBtn" aria-label="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+            <span class="badge-dot" id="notifDot"></span>
+          </button>
+          <div class="avatar">TP</div>
+        </div>
+      </header>
+
+      <!-- ============================================================
+           VIEWS
+           ============================================================ -->
+      <main class="views" id="views">
+
+        <!-- ---------------- DASHBOARD ---------------- -->
+        <section class="view" data-view="dashboard">
+          <div class="view-head">
+            <div>
+              <h1>Dashboard</h1>
+              <div class="view-sub">Live snapshot of your simulated portfolio &amp; the market</div>
+            </div>
+            <button class="btn btn--primary btn--glow" id="buyMonitorBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Add Trade
+            </button>
+          </div>
+
+          <div class="grid grid--indices" id="indexCards"><!-- injected --></div>
+
+          <div class="grid grid--stats-4">
+            <article class="card stat-card">
+              <div class="card__label">Today's P/L</div>
+              <div class="stat-card__value mono" id="pnlValue">₹0.00</div>
+              <div class="stat-card__foot" id="pnlFoot">No open trades yet</div>
+            </article>
+
+            <article class="card gauge-card">
+              <div class="card__label">Market Mood</div>
+              <div class="gauge" id="moodGauge"></div>
+              <div class="gauge-caption" id="moodCaption">Neutral</div>
+            </article>
+
+            <article class="card gauge-card">
+              <div class="card__label">Risk Level</div>
+              <div class="gauge" id="riskGauge"></div>
+              <div class="gauge-caption" id="riskCaption">Moderate</div>
+            </article>
+
+            <article class="card goal-card">
+              <div class="card__label">Daily Goal</div>
+              <div class="goal-card__amounts">
+                <span id="goalAchieved">₹0</span>
+                <span style="color:var(--text-faint); font-weight:500;">/ <span id="goalTarget">₹5,000</span></span>
+              </div>
+              <div class="progress"><div class="progress__fill" id="goalFill"></div></div>
+              <button class="link-btn" id="editGoalBtn">Edit goal</button>
+            </article>
+          </div>
+
+          <div class="grid grid--split">
+            <article class="card ai-rec-card">
+              <div class="card__label-row">
+                <span class="card__label">Jarvis AI Recommendation</span>
+                <span class="badge badge--violet" id="aiConfidenceBadge">70% confidence</span>
+              </div>
+              <div class="ai-rec-card__body">
+                <div class="mini-orb mini-orb--lg mini-orb--anim"></div>
+                <p class="ai-rec-card__text" id="aiRecText">Analyzing the market…</p>
+              </div>
+              <div class="ai-rec-card__actions">
+                <button class="btn btn--primary btn--sm" id="aiRecMonitorBtn">Monitor this pick</button>
+                <button class="btn btn--ghost btn--sm" id="aiRecAskBtn">Ask Jarvis why</button>
+              </div>
+            </article>
+
+            <article class="card watchlist-card">
+              <div class="card__label-row">
+                <span class="card__label">Watchlist</span>
+                <button class="btn btn--ghost btn--sm" id="addWatchBtn">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                  Add
+                </button>
+              </div>
+              <div class="watchlist" id="watchlistBody"><!-- injected --></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ---------------- JARVIS AI ---------------- -->
+        <section class="view" data-view="jarvis">
+          <div class="jarvis">
+            <div class="jarvis__header">
+              <div class="jarvis__title">
+                <div class="mini-orb mini-orb--lg mini-orb--anim"></div>
+                <h1>Jarvis AI</h1>
+              </div>
+              <div class="jarvis__header-actions">
+                <button class="icon-btn" id="jarvisMuteBtn" aria-label="Toggle voice output">
+                  <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M19 9a5 5 0 0 1 0 6"/></svg>
+                </button>
+                <button class="icon-btn" id="clearChatBtn" aria-label="Clear chat">
+                  <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="jarvis__chat" id="jarvisChat"><!-- injected --></div>
+
+            <div class="jarvis__suggestions" id="jarvisSuggestions"><!-- injected --></div>
+
+            <form class="jarvis__inputbar" id="jarvisForm">
+              <input type="text" id="jarvisInput" placeholder="Ask Jarvis about NIFTY, your portfolio, risk…" autocomplete="off">
+              <button type="button" class="mic-btn" id="micBtn" aria-label="Voice input">
+                <span class="mic-btn__pulse"></span>
+                <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg>
+              </button>
+              <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+                <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ---------------- LIVE MONITORING ---------------- -->
+        <section class="view" data-view="monitoring">
+          <div class="view-head">
+            <div>
+              <h1>Live Monitoring</h1>
+              <div class="view-sub">Jarvis watches your open trades and flags targets &amp; stop losses automatically</div>
+            </div>
+            <button class="btn btn--primary" id="addTradeBtn">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              Add Trade
+            </button>
+          </div>
+
+          <div class="tabs" id="monitorTabs">
+            <button class="tab is-active" data-filter="all">All</button>
+            <button class="tab" data-filter="stock">Stocks</button>
+            <button class="tab" data-filter="option">Options</button>
+            <button class="tab" data-filter="future">Futures</button>
+          </div>
+
+          <div class="trade-grid" id="monitorGrid"><!-- injected --></div>
+
+          <div class="empty-state" id="monitorEmpty">
+            <div class="empty-state__icon">
+              <svg viewBox="0 0 24 24"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>
+            </div>
+            <h3>No trades being monitored</h3>
+            <p>Add a trade with an entry, target and stop loss — Jarvis will watch it live and alert you when it's time to act.</p>
+            <button class="btn btn--primary" id="addTradeEmptyBtn">Add your first trade</button>
+          </div>
+        </section>
+
+        <!-- ---------------- PORTFOLIO ---------------- -->
+        <section class="view" data-view="portfolio">
+          <div class="view-head">
+            <div>
+              <h1>Portfolio</h1>
+              <div class="view-sub">Your closed-trade history and overall performance</div>
+            </div>
+          </div>
+
+          <div class="grid grid--stats-4">
+            <article class="card stat-card">
+              <div class="card__label">Realized P/L</div>
+              <div class="stat-card__value mono" id="portRealized">₹0.00</div>
+            </article>
+            <article class="card stat-card">
+              <div class="card__label">Win Rate</div>
+              <div class="stat-card__value mono" id="portWinRate">0%</div>
+            </article>
+            <article class="card stat-card">
+              <div class="card__label">Total Trades</div>
+              <div class="stat-card__value mono" id="portTotal">0</div>
+            </article>
+            <article class="card stat-card">
+              <div class="card__label">Best Trade</div>
+              <div class="stat-card__value mono" id="portBest" style="font-size:16px;">—</div>
+            </article>
+          </div>
+
+          <article class="card chart-card">
+            <div class="card__label-row"><span class="card__label">Equity Curve</span></div>
+            <canvas id="equityCanvas" height="160"></canvas>
+          </article>
+
+          <div class="tabs" id="portfolioTabs">
+            <button class="tab is-active" data-filter="all">All</button>
+            <button class="tab" data-filter="stock">Stocks</button>
+            <button class="tab" data-filter="option">Options</button>
+            <button class="tab" data-filter="future">Futures</button>
+          </div>
+
+          <article class="card table-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Symbol</th><th>Type</th><th>Entry</th><th>Exit</th><th>P/L</th><th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTbody"><!-- injected --></tbody>
+              </table>
+            </div>
+            <div class="empty-state empty-state--inline" id="historyEmpty">
+              <div class="empty-state__icon">
+                <svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </div>
+              <h3>No closed trades yet</h3>
+              <p>Once you close a trade from Live Monitoring, it will show up here with its full result.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ---------------- NEWS ---------------- -->
+        <section class="view" data-view="news">
+          <div class="view-head">
+            <div>
+              <h1>News</h1>
+              <div class="view-sub">Curated headlines with a Jarvis AI take on each one</div>
+            </div>
+          </div>
+
+          <div class="tabs" id="newsTabs">
+            <button class="tab is-active" data-filter="all">All</button>
+            <button class="tab" data-filter="positive">Positive</button>
+            <button class="tab" data-filter="negative">Negative</button>
+            <button class="tab" data-filter="neutral">Neutral</button>
+          </div>
+
+          <div class="news-list" id="newsList"><!-- injected --></div>
+        </section>
+
+        <!-- ---------------- SETTINGS ---------------- -->
+        <section class="view" data-view="settings">
+          <div class="view-head">
+            <div>
+              <h1>Settings</h1>
+              <div class="view-sub">Personalize Jarvis and manage your local data</div>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+
+            <article class="card settings-card">
+              <h4>Voice &amp; Notifications</h4>
+              <p>Control how Jarvis talks to you and alerts you.</p>
+              <div class="settings-card__row">
+                <span>Voice replies</span>
+                <label class="switch">
+                  <input type="checkbox" id="voiceToggle">
+                  <span class="switch__track"><span class="switch__thumb"></span></span>
+                </label>
+              </div>
+              <div class="settings-card__row">
+                <span>In-app notifications</span>
+                <label class="switch">
+                  <input type="checkbox" id="notifToggle">
+                  <span class="switch__track"><span class="switch__thumb"></span></span>
+                </label>
+              </div>
+              <div class="settings-card__actions">
+                <button class="btn btn--ghost btn--sm" id="testVoiceBtn">Test voice</button>
+                <button class="btn btn--ghost btn--sm" id="enableBrowserNotifBtn">Enable browser alerts</button>
+              </div>
+            </article>
+
+            <article class="card settings-card">
+              <h4>Appearance &amp; Language</h4>
+              <p>Choose your theme and Jarvis's reply language.</p>
+              <div class="settings-card__row">
+                <span>Theme</span>
+                <div class="segmented" id="themeSegment">
+                  <button data-value="dark">Dark</button>
+                  <button data-value="light">Light</button>
+                </div>
+              </div>
+              <div class="settings-card__row">
+                <span>Language</span>
+              </div>
+              <div class="segmented" id="languageSegment" style="width:100%;">
+                <button data-value="english">English</button>
+                <button data-value="hindi">हिंदी</button>
+                <button data-value="hinglish">Hinglish</button>
+              </div>
+            </article>
+
+            <article class="card settings-card">
+              <h4>Risk Profile</h4>
+              <p>Used by Jarvis to shape recommendations and the risk gauge.</p>
+              <div class="segmented" id="riskSegment" style="width:100%;">
+                <button data-value="conservative">Conservative</button>
+                <button data-value="moderate">Moderate</button>
+                <button data-value="aggressive">Aggressive</button>
+              </div>
+            </article>
+
+            <article class="card settings-card settings-card--wide">
+              <h4>Jarvis AI Assistant (Gemini)</h4>
+              <p>Add your own free Gemini API key so Jarvis's chat replies are generated live. Without a key, Jarvis uses built-in offline replies. Your key is stored only in this browser and sent directly to Google — never through any server of ours.</p>
+              <div id="geminiStatus" style="margin-bottom:12px;"></div>
+              <form id="geminiForm" class="form-row" style="gap:10px;">
+                <label for="geminiApiKeyInput">Gemini API key</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="password" id="geminiApiKeyInput" placeholder="Paste your Gemini API key" autocomplete="off" style="flex:1;">
+                  <button type="button" class="btn btn--ghost btn--sm" id="toggleGeminiKeyVisibility">Show</button>
+                </div>
+                <label for="geminiModelSelect">Model</label>
+                <select id="geminiModelSelect">
+                  <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                  <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                  <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                </select>
+                <div class="settings-card__actions">
+                  <button type="submit" class="btn btn--primary btn--sm">Save key</button>
+                  <button type="button" class="btn btn--danger btn--sm" id="clearGeminiKeyBtn">Remove key</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="card settings-card settings-card--wide">
+              <h4>Your Data</h4>
+              <p>Everything is stored locally in this browser. Export a backup or wipe it clean.</p>
+              <div class="settings-card__actions">
+                <button class="btn btn--ghost btn--sm" id="exportDataBtn">Export data (.json)</button>
+                <button class="btn btn--danger btn--sm" id="resetDataBtn">Reset app data</button>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ============================================================
+           BOTTOM NAV (mobile)
+           ============================================================ -->
+      <nav class="bottom-nav" id="bottomNav"><!-- injected --></nav>
+
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING AI BUTTON
+       ============================================================ -->
+  <button class="floating-ai" id="floatingAiBtn" aria-label="Open Jarvis AI">
+    <span class="floating-ai__orb"></span>
+    <svg viewBox="0 0 24 24"><path d="M12 2v3M9 22h6M8 8h8a2 2 0 0 1 2 2v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-4a2 2 0 0 1 2-2Z"/><circle cx="9.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+  </button>
+
+  <!-- ============================================================
+       MODAL: ADD TRADE
+       ============================================================ -->
+  <div class="modal-overlay" id="tradeModalOverlay">
+    <div class="modal">
+      <div class="modal__head">
+        <h3>Add Trade</h3>
+        <button class="icon-btn" id="closeTradeModal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form class="modal__body" id="tradeForm">
+        <div class="form-row">
+          <label>Trade type</label>
+          <div class="segmented" id="tradeTypeSegment" style="width:100%;">
+            <button type="button" class="is-active" data-value="stock">Stock</button>
+            <button type="button" data-value="option">Option</button>
+            <button type="button" data-value="future">Future</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="tradeSymbol">Symbol</label>
+          <input type="text" id="tradeSymbol" placeholder="e.g. RELIANCE" required autocomplete="off">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="tradeEntry">Entry price</label>
+            <input type="number" id="tradeEntry" step="0.05" min="0" required>
+          </div>
+          <div class="form-row">
+            <label for="tradeQty">Quantity</label>
+            <input type="number" id="tradeQty" step="1" min="1" value="1" required>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="tradeTarget">Target price</label>
+            <input type="number" id="tradeTarget" step="0.05" min="0" required>
+          </div>
+          <div class="form-row">
+            <label for="tradeStop">Stop loss</label>
+            <input type="number" id="tradeStop" step="0.05" min="0" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Start monitoring</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: ADD TO WATCHLIST
+       ============================================================ -->
+  <div class="modal-overlay" id="watchModalOverlay">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3>Add to Watchlist</h3>
+        <button class="icon-btn" id="closeWatchModal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form class="modal__body" id="watchForm">
+        <div class="form-row">
+          <label for="watchSymbol">Symbol</label>
+          <input type="text" id="watchSymbol" placeholder="e.g. WIPRO" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Add to watchlist</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: EDIT GOAL
+       ============================================================ -->
+  <div class="modal-overlay" id="goalModalOverlay">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3>Edit Daily Goal</h3>
+        <button class="icon-btn" id="closeGoalModal" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <form class="modal__body" id="goalForm">
+        <div class="form-row">
+          <label for="goalInput">Target profit (₹)</label>
+          <input type="number" id="goalInput" step="100" min="0" required>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Save goal</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
